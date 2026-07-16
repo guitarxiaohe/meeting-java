@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaohe.meeting.mapper.CmsMeetingMapper">
+
+    <resultMap id="CmsGenerateMeetingLinkResult" type="com.xiaohe.meeting.domain.CmsGenerateMeetingLink">
+        <result property="meetingId" column="id"/>
+        <result property="link" column="link"/>
+        <result property="title" column="title"/>
+        <result property="status" column="status"/>
+        <result property="rtcRoomName" column="rtc_room_name"/>
+        <result property="hostNickName" column="host_nick_name"/>
+        <result property="scheduledEndAt" column="scheduled_end_at"/>
+        <result property="scheduledStartAt" column="scheduled_start_at"/>
+        <result property="roomEnteredCount" column="room_entered_count"/>
+    </resultMap>
+    <resultMap id="CmsMeetingSessionResult" type="com.xiaohe.meeting.domain.CmsMeetingSession">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="status" column="status"/>
+        <result property="hostUserId" column="host_user_id"/>
+        <result property="hostUserName" column="host_user_name"/>
+        <result property="hostNickName" column="host_nick_name"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="endedAt" column="ended_at"/>
+        <result property="scheduledStartAt" column="scheduled_start_at"/>
+        <result property="scheduledEndAt" column="scheduled_end_at"/>
+        <result property="publicCode" column="public_code"/>
+        <result property="roomEnteredCount" column="room_entered_count"/>
+        <result property="link" column="link"/>
+        <result property="lastStageSummaryAt" column="last_stage_summary_at"/>
+        <result property="finalSummary" column="final_summary"/>
+        <result property="lastError" column="last_error"/>
+        <result property="rtcRoomName" column="rtc_room_name"/>
+        <result property="rtcStatus" column="rtc_status"/>
+        <result property="rtcStartedAt" column="rtc_started_at"/>
+        <result property="rtcStoppedAt" column="rtc_stopped_at"/>
+        <result property="rtcWorkerIdentity" column="rtc_worker_identity"/>
+        <result property="rtcLastHeartbeatAt" column="rtc_last_heartbeat_at"/>
+        <result property="audioChunkSeconds" column="audio_chunk_seconds"/>
+        <result property="closingStartedAt" column="closing_started_at"/>
+        <result property="closedAt" column="closed_at"/>
+        <result property="closeRequestedBy" column="close_requested_by"/>
+        <result property="closeResult" column="close_result"/>
+        <result property="closeTraceId" column="close_trace_id"/>
+        <result property="currentShareUserId" column="current_share_user_id"/>
+        <result property="currentShareIdentity" column="current_share_identity"/>
+        <result property="currentShareStartedAt" column="current_share_started_at"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="cameraUserIds" column="camera_user_ids"/>
+    </resultMap>
+
+    <resultMap id="CmsMeetingParticipantResult" type="com.xiaohe.meeting.domain.CmsMeetingParticipant">
+        <result property="id" column="id"/>
+        <result property="meetingId" column="meeting_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="isHost" column="is_host"/>
+        <result property="inviteStatus" column="invite_status"/>
+        <result property="inviteSentAt" column="invite_sent_at"/>
+        <result property="acceptedAt" column="accepted_at"/>
+        <result property="leftAt" column="left_at"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="CmsMeetingTranscriptResult" type="com.xiaohe.meeting.domain.CmsMeetingTranscript">
+        <result property="id" column="id"/>
+        <result property="meetingId" column="meeting_id"/>
+        <result property="participantId" column="participant_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="displayName" column="display_name"/>
+        <result property="transcriptText" column="transcript_text"/>
+        <result property="audioStartedAt" column="audio_started_at"/>
+        <result property="audioEndedAt" column="audio_ended_at"/>
+        <result property="participantIdentity" column="participant_identity"/>
+        <result property="rtcTrackId" column="rtc_track_id"/>
+        <result property="chunkStartedAt" column="chunk_started_at"/>
+        <result property="chunkEndedAt" column="chunk_ended_at"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sequenceNo" column="sequence_no"/>
+        <result property="asrProvider" column="asr_provider"/>
+        <result property="mergedSegmentCount" column="merged_segment_count"/>
+        <result property="asrSessionId" column="asr_session_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap id="CmsMeetingSummaryResult" type="com.xiaohe.meeting.domain.CmsMeetingSummary">
+        <result property="id" column="id"/>
+        <result property="meetingId" column="meeting_id"/>
+        <result property="summaryType" column="summary_type"/>
+        <result property="summaryIndex" column="summary_index"/>
+        <result property="summaryText" column="summary_text"/>
+        <result property="sourceTranscriptCount" column="source_transcript_count"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap id="CmsMeetingPendingResult" type="com.xiaohe.meeting.domain.vo.CmsMeetingPendingVo">
+        <result property="meetingId" column="meeting_id"/>
+        <result property="title" column="title"/>
+        <result property="status" column="status"/>
+        <result property="hostUserId" column="host_user_id"/>
+        <result property="hostUserName" column="host_user_name"/>
+        <result property="hostNickName" column="host_nick_name"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="inviteSentAt" column="invite_sent_at"/>
+        <result property="inviteStatus" column="invite_status"/>
+    </resultMap>
+
+
+
+    <sql id="selectMeetingSessionColumns">
+        select id, title, status, host_user_id, host_user_name, host_nick_name, started_at, ended_at,
+               scheduled_start_at, scheduled_end_at, public_code, room_entered_count, link,
+               last_stage_summary_at, final_summary, last_error, rtc_room_name, rtc_status, rtc_started_at,
+               rtc_stopped_at, rtc_worker_identity, rtc_last_heartbeat_at, audio_chunk_seconds,
+               closing_started_at, closed_at, close_requested_by, close_result, close_trace_id,
+               current_share_user_id, current_share_identity, current_share_started_at,
+               create_by, create_time, update_by, update_time, remark,camera_user_ids
+        from cms_meeting_session
+    </sql>
+
+    <sql id="selectMeetingParticipantColumns">
+        select p.id,
+               p.meeting_id,
+               p.meeting_title,
+               p.user_id,
+               p.is_host,
+               p.invite_status,
+               p.invite_sent_at,
+               p.accepted_at,
+               p.left_at,
+               p.create_by,
+               p.create_time,
+               p.update_by,
+               p.update_time,
+               d.dept_name,
+               u.dept_id,
+               u.user_name,
+               u.nick_name,
+               u.avatar,
+               u.sex
+        from cms_meeting_participant p
+                 left join sys_user u on p.user_id = u.user_id
+                 left join sys_dept d on u.dept_id = d.dept_id
+    </sql>
+
+    <sql id="selectMeetingTranscriptColumns">
+        select id, meeting_id, participant_id, user_id, display_name, transcript_text, audio_started_at, audio_ended_at,
+               participant_identity, rtc_track_id, chunk_started_at, chunk_ended_at, source_type, sequence_no,
+               asr_provider, merged_segment_count, asr_session_id, create_by, create_time
+        from cms_meeting_transcript
+    </sql>
+
+    <sql id="selectMeetingSummaryColumns">
+        select id, meeting_id, summary_type, summary_index, summary_text, source_transcript_count, create_by, create_time
+        from cms_meeting_summary
+    </sql>
+
+    <insert id="insertMeetingSession" parameterType="com.xiaohe.meeting.domain.CmsMeetingSession" useGeneratedKeys="true" keyProperty="id">
+        insert into cms_meeting_session
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">title,</if>
+            <if test="status != null">status,</if>
+            <if test="hostUserId != null">host_user_id,</if>
+            <if test="hostUserName != null">host_user_name,</if>
+            <if test="hostNickName != null">host_nick_name,</if>
+            <if test="startedAt != null">started_at,</if>
+            <if test="endedAt != null">ended_at,</if>
+            <if test="scheduledStartAt != null">scheduled_start_at,</if>
+            <if test="scheduledEndAt != null">scheduled_end_at,</if>
+            <if test="publicCode != null">public_code,</if>
+            <if test="roomEnteredCount != null">room_entered_count,</if>
+            <if test="link != null">link,</if>
+            <if test="lastStageSummaryAt != null">last_stage_summary_at,</if>
+            <if test="finalSummary != null">final_summary,</if>
+            <if test="lastError != null">last_error,</if>
+            <if test="rtcRoomName != null">rtc_room_name,</if>
+            <if test="rtcStatus != null">rtc_status,</if>
+            <if test="rtcStartedAt != null">rtc_started_at,</if>
+            <if test="rtcStoppedAt != null">rtc_stopped_at,</if>
+            <if test="rtcWorkerIdentity != null">rtc_worker_identity,</if>
+            <if test="rtcLastHeartbeatAt != null">rtc_last_heartbeat_at,</if>
+            <if test="audioChunkSeconds != null">audio_chunk_seconds,</if>
+            <if test="closingStartedAt != null">closing_started_at,</if>
+            <if test="closedAt != null">closed_at,</if>
+            <if test="closeRequestedBy != null">close_requested_by,</if>
+            <if test="closeResult != null">close_result,</if>
+            <if test="closeTraceId != null">close_trace_id,</if>
+            <if test="currentShareUserId != null">current_share_user_id,</if>
+            <if test="currentShareIdentity != null">current_share_identity,</if>
+            <if test="currentShareStartedAt != null">current_share_started_at,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="cameraUserIds != null">camera_user_ids = #{cameraUserIds},</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">#{title},</if>
+            <if test="status != null">#{status},</if>
+            <if test="hostUserId != null">#{hostUserId},</if>
+            <if test="hostUserName != null">#{hostUserName},</if>
+            <if test="hostNickName != null">#{hostNickName},</if>
+            <if test="startedAt != null">#{startedAt},</if>
+            <if test="endedAt != null">#{endedAt},</if>
+            <if test="scheduledStartAt != null">#{scheduledStartAt},</if>
+            <if test="scheduledEndAt != null">#{scheduledEndAt},</if>
+            <if test="publicCode != null">#{publicCode},</if>
+            <if test="roomEnteredCount != null">#{roomEnteredCount},</if>
+            <if test="link != null">#{link},</if>
+            <if test="lastStageSummaryAt != null">#{lastStageSummaryAt},</if>
+            <if test="finalSummary != null">#{finalSummary},</if>
+            <if test="lastError != null">#{lastError},</if>
+            <if test="rtcRoomName != null">#{rtcRoomName},</if>
+            <if test="rtcStatus != null">#{rtcStatus},</if>
+            <if test="rtcStartedAt != null">#{rtcStartedAt},</if>
+            <if test="rtcStoppedAt != null">#{rtcStoppedAt},</if>
+            <if test="rtcWorkerIdentity != null">#{rtcWorkerIdentity},</if>
+            <if test="rtcLastHeartbeatAt != null">#{rtcLastHeartbeatAt},</if>
+            <if test="audioChunkSeconds != null">#{audioChunkSeconds},</if>
+            <if test="closingStartedAt != null">#{closingStartedAt},</if>
+            <if test="closedAt != null">#{closedAt},</if>
+            <if test="closeRequestedBy != null">#{closeRequestedBy},</if>
+            <if test="closeResult != null">#{closeResult},</if>
+            <if test="closeTraceId != null">#{closeTraceId},</if>
+            <if test="currentShareUserId != null">#{currentShareUserId},</if>
+            <if test="currentShareIdentity != null">#{currentShareIdentity},</if>
+            <if test="currentShareStartedAt != null">#{currentShareStartedAt},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="cameraUserIds != null">camera_user_ids = #{cameraUserIds},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMeetingSession" parameterType="com.xiaohe.meeting.domain.CmsMeetingSession">
+        update cms_meeting_session
+        <trim prefix="set" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="hostUserId != null">host_user_id = #{hostUserId},</if>
+            <if test="hostUserName != null">host_user_name = #{hostUserName},</if>
+            <if test="hostNickName != null">host_nick_name = #{hostNickName},</if>
+            <if test="startedAt != null">started_at = #{startedAt},</if>
+            <if test="endedAt != null">ended_at = #{endedAt},</if>
+            <if test="scheduledStartAt != null">scheduled_start_at = #{scheduledStartAt},</if>
+            <if test="scheduledEndAt != null">scheduled_end_at = #{scheduledEndAt},</if>
+            <if test="publicCode != null">public_code = #{publicCode},</if>
+            <if test="roomEnteredCount != null">room_entered_count = #{roomEnteredCount},</if>
+            <if test="link != null">link = #{link},</if>
+            <if test="lastStageSummaryAt != null">last_stage_summary_at = #{lastStageSummaryAt},</if>
+            <if test="finalSummary != null">final_summary = #{finalSummary},</if>
+            <if test="lastError != null">last_error = #{lastError},</if>
+            <if test="rtcRoomName != null">rtc_room_name = #{rtcRoomName},</if>
+            <if test="rtcStatus != null">rtc_status = #{rtcStatus},</if>
+            <if test="rtcStartedAt != null">rtc_started_at = #{rtcStartedAt},</if>
+            <if test="rtcStoppedAt != null">rtc_stopped_at = #{rtcStoppedAt},</if>
+            <if test="rtcWorkerIdentity != null">rtc_worker_identity = #{rtcWorkerIdentity},</if>
+            <if test="rtcLastHeartbeatAt != null">rtc_last_heartbeat_at = #{rtcLastHeartbeatAt},</if>
+            <if test="audioChunkSeconds != null">audio_chunk_seconds = #{audioChunkSeconds},</if>
+            <if test="closingStartedAt != null">closing_started_at = #{closingStartedAt},</if>
+            <if test="closedAt != null">closed_at = #{closedAt},</if>
+            <if test="closeRequestedBy != null">close_requested_by = #{closeRequestedBy},</if>
+            <if test="closeResult != null">close_result = #{closeResult},</if>
+            <if test="closeTraceId != null">close_trace_id = #{closeTraceId},</if>
+            <if test="currentShareUserId != null">current_share_user_id = #{currentShareUserId},</if>
+            <if test="currentShareIdentity != null">current_share_identity = #{currentShareIdentity},</if>
+            <if test="currentShareStartedAt != null">current_share_started_at = #{currentShareStartedAt},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="cameraUserIds != null">camera_user_ids = #{cameraUserIds},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="tryStartScreenShare">
+        update cms_meeting_session
+        set current_share_user_id = #{userId},
+            current_share_identity = #{identity},
+            current_share_started_at = #{startedAt},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{meetingId}
+          and status = 'ACTIVE'
+          and current_share_user_id is null
+    </update>
+
+    <update id="clearScreenShare">
+        update cms_meeting_session
+        set current_share_user_id = null,
+            current_share_identity = null,
+            current_share_started_at = null,
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{meetingId}
+          and current_share_user_id = #{currentShareUserId}
+    </update>
+
+    <select id="selectMeetingSessionById" parameterType="Long" resultMap="CmsMeetingSessionResult">
+        <include refid="selectMeetingSessionColumns"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectActiveMeetingCountByRtcRoomName" parameterType="String" resultType="int">
+        select count(1)
+        from cms_meeting_session
+        where rtc_room_name = #{rtcRoomName}
+          and status in ('ACTIVE', 'CLOSING')
+    </select>
+
+    <select id="selectCurrentMeetingIdByUserId" parameterType="Long" resultType="Long">
+        select p.meeting_id
+        from cms_meeting_participant p
+        inner join cms_meeting_session s on s.id = p.meeting_id
+        where p.user_id = #{userId}
+          and p.invite_status = 'ACCEPTED'
+          and s.status = 'ACTIVE'
+        order by p.accepted_at desc, s.started_at desc
+        limit 1
+    </select>
+
+    <select id="selectPendingMeetingListByUserId" parameterType="Long" resultMap="CmsMeetingPendingResult">
+        select p.meeting_id, s.title, s.status, s.host_user_id, s.host_user_name, s.host_nick_name, s.started_at,
+               p.invite_sent_at, p.invite_status
+        from cms_meeting_participant p
+        inner join cms_meeting_session s on s.id = p.meeting_id
+        where p.user_id = #{userId}
+          and p.invite_status = 'PENDING'
+          and s.status = 'ACTIVE'
+        order by p.invite_sent_at desc
+    </select>
+
+    <select id="selectMeetingByCode" parameterType="String" resultMap="CmsMeetingSessionResult">
+        select
+*
+        from cms_meeting_session
+        where rtc_room_name = #{roomName}
+          and status in ('ACTIVE', 'CLOSING','NOT_STARTED')
+            limit 1
+    </select>
+
+    <select id="selectIdleActiveMeetingSessions" parameterType="java.util.Date" resultMap="CmsMeetingSessionResult">
+        <include refid="selectMeetingSessionColumns"/>
+        where status = 'ACTIVE'
+          and exists (
+              select 1
+              from cms_meeting_participant p
+              where p.meeting_id = cms_meeting_session.id
+                and p.left_at is not null
+          )
+          and not exists (
+              select 1
+              from cms_meeting_participant p
+              where p.meeting_id = cms_meeting_session.id
+                and p.invite_status = 'ACCEPTED'
+          )
+          and (
+              select max(p.left_at)
+              from cms_meeting_participant p
+              where p.meeting_id = cms_meeting_session.id
+          ) &lt;= #{idleBefore}
+    </select>
+
+    <insert id="insertMeetingParticipant" parameterType="com.xiaohe.meeting.domain.CmsMeetingParticipant" useGeneratedKeys="true" keyProperty="id">
+        insert into cms_meeting_participant
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="meetingId != null">meeting_id,</if>
+            <if test="meetingTitle != null">meeting_title,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="isHost != null">is_host,</if>
+            <if test="inviteStatus != null">invite_status,</if>
+            <if test="inviteSentAt != null">invite_sent_at,</if>
+            <if test="acceptedAt != null">accepted_at,</if>
+            <if test="leftAt != null">left_at,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="meetingId != null">#{meetingId},</if>
+            <if test="meetingTitle != null">#{meetingTitle},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="isHost != null">#{isHost},</if>
+            <if test="inviteStatus != null">#{inviteStatus},</if>
+            <if test="inviteSentAt != null">#{inviteSentAt},</if>
+            <if test="acceptedAt != null">#{acceptedAt},</if>
+            <if test="leftAt != null">#{leftAt},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMeetingParticipant" parameterType="com.xiaohe.meeting.domain.CmsMeetingParticipant">
+        update cms_meeting_participant
+        <trim prefix="set" suffixOverrides=",">
+            <if test="meetingTitle != null">meeting_title = #{meetingTitle},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="isHost != null">is_host = #{isHost},</if>
+            <if test="inviteStatus != null">invite_status = #{inviteStatus},</if>
+            <if test="inviteSentAt != null">invite_sent_at = #{inviteSentAt},</if>
+            <if test="acceptedAt != null">accepted_at = #{acceptedAt},</if>
+            <if test="leftAt != null">left_at = #{leftAt},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <select id="selectMeetingParticipantByMeetingIdAndUserId" resultMap="CmsMeetingParticipantResult">
+        <include refid="selectMeetingParticipantColumns"/>
+        where p.meeting_id = #{meetingId}
+          and p.user_id = #{userId}
+        limit 1
+    </select>
+
+    <select id="selectMeetingParticipantListByMeetingId" parameterType="Long" resultMap="CmsMeetingParticipantResult">
+        <include refid="selectMeetingParticipantColumns"/>
+        where p.meeting_id = #{meetingId}  and p.invite_status in ('PENDING','ACCEPTED')
+        order by is_host desc, invite_status asc, id asc
+    </select>
+
+    <select id="selectMeetingUserIdsByMeetingId" parameterType="Long" resultType="Long">
+        select user_id
+        from cms_meeting_participant
+        where meeting_id = #{meetingId}
+        order by id asc
+    </select>
+
+    <select id="selectAcceptedUserIdsByMeetingId" parameterType="Long" resultType="Long">
+        select user_id
+        from cms_meeting_participant
+        where meeting_id = #{meetingId}
+          and invite_status = 'ACCEPTED'
+        order by id asc
+    </select>
+
+    <insert id="insertMeetingTranscript" parameterType="com.xiaohe.meeting.domain.CmsMeetingTranscript" useGeneratedKeys="true" keyProperty="id">
+        insert into cms_meeting_transcript
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="meetingId != null">meeting_id,</if>
+            <if test="participantId != null">participant_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="displayName != null">display_name,</if>
+            <if test="transcriptText != null">transcript_text,</if>
+            <if test="audioStartedAt != null">audio_started_at,</if>
+            <if test="audioEndedAt != null">audio_ended_at,</if>
+            <if test="participantIdentity != null">participant_identity,</if>
+            <if test="rtcTrackId != null">rtc_track_id,</if>
+            <if test="chunkStartedAt != null">chunk_started_at,</if>
+            <if test="chunkEndedAt != null">chunk_ended_at,</if>
+            <if test="sourceType != null">source_type,</if>
+            <if test="sequenceNo != null">sequence_no,</if>
+            <if test="asrProvider != null">asr_provider,</if>
+            <if test="mergedSegmentCount != null">merged_segment_count,</if>
+            <if test="asrSessionId != null">asr_session_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="meetingId != null">#{meetingId},</if>
+            <if test="participantId != null">#{participantId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="displayName != null">#{displayName},</if>
+            <if test="transcriptText != null">#{transcriptText},</if>
+            <if test="audioStartedAt != null">#{audioStartedAt},</if>
+            <if test="audioEndedAt != null">#{audioEndedAt},</if>
+            <if test="participantIdentity != null">#{participantIdentity},</if>
+            <if test="rtcTrackId != null">#{rtcTrackId},</if>
+            <if test="chunkStartedAt != null">#{chunkStartedAt},</if>
+            <if test="chunkEndedAt != null">#{chunkEndedAt},</if>
+            <if test="sourceType != null">#{sourceType},</if>
+            <if test="sequenceNo != null">#{sequenceNo},</if>
+            <if test="asrProvider != null">#{asrProvider},</if>
+            <if test="mergedSegmentCount != null">#{mergedSegmentCount},</if>
+            <if test="asrSessionId != null">#{asrSessionId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <select id="selectMeetingTranscriptListByMeetingId" parameterType="Long" resultMap="CmsMeetingTranscriptResult">
+        <include refid="selectMeetingTranscriptColumns"/>
+        where meeting_id = #{meetingId}
+        order by id asc
+    </select>
+
+    <select id="selectMeetingTranscriptCountByMeetingId" parameterType="Long" resultType="Integer">
+        select count(1)
+        from cms_meeting_transcript
+        where meeting_id = #{meetingId}
+    </select>
+
+    <select id="selectLatestTranscriptForMerge" resultMap="CmsMeetingTranscriptResult">
+        <include refid="selectMeetingTranscriptColumns"/>
+        where meeting_id = #{meetingId}
+          and participant_id = #{participantId}
+          and source_type = #{sourceType}
+        order by audio_ended_at desc, id desc
+        limit 1
+    </select>
+
+    <update id="mergeTranscriptText">
+        update cms_meeting_transcript
+        set transcript_text = concat(transcript_text, #{appendedText}),
+            audio_ended_at = #{audioEndedAt},
+            merged_segment_count = coalesce(merged_segment_count, 1) + 1
+        where id = #{id}
+    </update>
+
+    <insert id="insertMeetingSummary" parameterType="com.xiaohe.meeting.domain.CmsMeetingSummary" useGeneratedKeys="true" keyProperty="id">
+        insert into cms_meeting_summary
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="meetingId != null">meeting_id,</if>
+            <if test="summaryType != null">summary_type,</if>
+            <if test="summaryIndex != null">summary_index,</if>
+            <if test="summaryText != null">summary_text,</if>
+            <if test="sourceTranscriptCount != null">source_transcript_count,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="meetingId != null">#{meetingId},</if>
+            <if test="summaryType != null">#{summaryType},</if>
+            <if test="summaryIndex != null">#{summaryIndex},</if>
+            <if test="summaryText != null">#{summaryText},</if>
+            <if test="sourceTranscriptCount != null">#{sourceTranscriptCount},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <select id="selectMeetingSummaryListByMeetingId" parameterType="Long" resultMap="CmsMeetingSummaryResult">
+        <include refid="selectMeetingSummaryColumns"/>
+        where meeting_id = #{meetingId}
+        order by create_time asc, id asc
+    </select>
+
+    <select id="selectLastStageMeetingSummaryByMeetingId" parameterType="Long" resultMap="CmsMeetingSummaryResult">
+        <include refid="selectMeetingSummaryColumns"/>
+        where meeting_id = #{meetingId}
+          and summary_type = 'STAGE'
+        order by summary_index desc, id desc
+        limit 1
+    </select>
+
+    <select id="selectFinalMeetingSummaryByMeetingId" parameterType="Long" resultMap="CmsMeetingSummaryResult">
+        <include refid="selectMeetingSummaryColumns"/>
+        where meeting_id = #{meetingId}
+          and summary_type = 'FINAL'
+        order by id desc
+        limit 1
+    </select>
+</mapper>

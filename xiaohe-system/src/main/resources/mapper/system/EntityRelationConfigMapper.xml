@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaohe.system.mapper.EntityRelationConfigMapper">
+
+    <resultMap id="EntityRelationConfigResult" type="EntityRelationConfig">
+        <id property="id" column="id"/>
+        <result property="parentEntityKey" column="parent_entity_key"/>
+        <result property="childEntityKey" column="child_entity_key"/>
+        <result property="parentFieldKey" column="parent_field_key"/>
+        <result property="childFieldKey" column="child_field_key"/>
+        <result property="sheetName" column="sheet_name"/>
+        <result property="sort" column="sort"/>
+        <result property="isEnabled" column="is_enabled"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+    </resultMap>
+
+    <select id="selectEnabledRelationsByParentEntityKey" resultMap="EntityRelationConfigResult">
+        select id, parent_entity_key, child_entity_key, parent_field_key, child_field_key, sheet_name,
+               sort, is_enabled, created_by, created_time, updated_by, updated_time
+        from entity_relation_config
+        where parent_entity_key = #{parentEntityKey}
+          and is_enabled = 1
+        order by sort asc, id asc
+    </select>
+
+</mapper>

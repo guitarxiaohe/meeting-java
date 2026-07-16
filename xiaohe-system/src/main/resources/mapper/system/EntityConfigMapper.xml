@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaohe.system.mapper.EntityConfigMapper">
+
+    <resultMap type="EntityConfig" id="EntityConfigResult">
+        <id property="id" column="id"/>
+        <result property="entityKey" column="entity_key"/>
+        <result property="entityName" column="entity_name"/>
+        <result property="labelKey" column="label_key"/>
+        <result property="tableName" column="table_name"/>
+        <result property="description" column="description"/>
+        <result property="sort" column="sort"/>
+        <result property="isVisible" column="is_visible"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+    </resultMap>
+
+    <select id="selectEntityConfigByEntityKey" parameterType="String" resultMap="EntityConfigResult">
+        select id, entity_key, entity_name, label_key, table_name, description, sort, is_visible,
+               created_by, created_time, updated_by, updated_time
+        from entity_config
+        where entity_key = #{entityKey}
+        limit 1
+    </select>
+
+    <select id="selectEntityConfigByTableName" parameterType="String" resultMap="EntityConfigResult">
+        select id, entity_key, entity_name, label_key, table_name, description, sort, is_visible,
+               created_by, created_time, updated_by, updated_time
+        from entity_config
+        where table_name = #{tableName}
+        limit 1
+    </select>
+
+    <insert id="insertEntityConfig" parameterType="EntityConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into entity_config (
+            entity_key,
+            entity_name,
+            <if test="labelKey != null and labelKey != ''">label_key,</if>
+            table_name,
+            <if test="description != null and description != ''">description,</if>
+            <if test="sort != null">sort,</if>
+            <if test="isVisible != null">is_visible,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="createdTime != null">created_time,</if>
+            updated_time
+        ) values (
+            #{entityKey},
+            #{entityName},
+            <if test="labelKey != null and labelKey != ''">#{labelKey},</if>
+            #{tableName},
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="isVisible != null">#{isVisible},</if>
+            <if test="createdBy != null">#{createdBy},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            UNIX_TIMESTAMP() * 1000
+        )
+    </insert>
+
+</mapper>

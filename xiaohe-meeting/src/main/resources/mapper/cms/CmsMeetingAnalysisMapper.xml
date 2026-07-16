@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaohe.meeting.mapper.CmsMeetingAnalysisMapper">
+
+    <sql id="sessionRange">
+        <if test="beginTime != null and beginTime != ''"> and s.started_at <![CDATA[>=]]> #{beginTime}</if>
+        <if test="endTime != null and endTime != ''"> and s.started_at <![CDATA[<=]]> #{endTime}</if>
+        <if test="status != null and status != ''"> and s.status = #{status}</if>
+        <if test="hostUserId != null"> and s.host_user_id = #{hostUserId}</if>
+    </sql>
+
+    <select id="selectSummary" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisSummary">
+        select
+            (select count(1) from cms_meeting_session s where 1 = 1 <include refid="sessionRange"/>) as meetingCount,
+            (select count(1) from cms_meeting_session s where s.status = 'ACTIVE' <include refid="sessionRange"/>) as activeCount,
+            (select count(1) from cms_meeting_session s where s.status = 'CLOSING' <include refid="sessionRange"/>) as closingCount,
+            (select count(1) from cms_meeting_session s where s.status = 'CLOSED_SUCCESS' <include refid="sessionRange"/>) as closedSuccessCount,
+            (select count(1) from cms_meeting_session s where s.status = 'CLOSE_FAILED' <include refid="sessionRange"/>) as closeFailedCount,
+            (select count(1)
+               from cms_meeting_participant p
+                    inner join cms_meeting_session s on p.meeting_id = s.id
+              where 1 = 1 <include refid="sessionRange"/>) as participantCount,
+            (select round(avg(timestampdiff(minute, s.started_at, coalesce(s.ended_at, s.closed_at, now()))), 2)
+               from cms_meeting_session s
+              where s.started_at is not null <include refid="sessionRange"/>) as avgDurationMinutes,
+            (select count(1)
+               from cms_meeting_session s
+              where s.started_at is not null
+                and timestampdiff(minute, s.started_at, coalesce(s.ended_at, s.closed_at, now())) <![CDATA[>=]]> 90
+              <include refid="sessionRange"/>) as longMeetingCount,
+            (select count(1)
+               from cms_meeting_transcript t
+                    inner join cms_meeting_session s on t.meeting_id = s.id
+              where 1 = 1 <include refid="sessionRange"/>) as transcriptCount,
+            (select sum(case when ifnull(t.merged_segment_count, 1) > 1 then 1 else 0 end)
+               from cms_meeting_transcript t
+                    inner join cms_meeting_session s on t.meeting_id = s.id
+              where 1 = 1 <include refid="sessionRange"/>) as mergedTranscriptCount,
+            (select count(distinct m.meeting_id)
+               from cms_meeting_summary m
+                    inner join cms_meeting_session s on m.meeting_id = s.id
+              where m.summary_type = 'STAGE' <include refid="sessionRange"/>) as stageSummaryMeetingCount,
+            (select count(1)
+               from cms_meeting_session s
+              where s.status in ('CLOSED_SUCCESS', 'CLOSE_FAILED')
+                and (s.final_summary is null or s.final_summary = '')
+                and not exists (
+                    select 1
+                      from cms_meeting_summary m
+                     where m.meeting_id = s.id
+                       and m.summary_type = 'FINAL'
+                       and m.summary_text is not null
+                       and m.summary_text != ''
+                )
+              <include refid="sessionRange"/>) as emptyOrMissingSummaryCount
+    </select>
+
+    <select id="selectMeetingTrend" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingTrendItem">
+        select
+            date_format(s.started_at, '%Y-%m-%d') as statDate,
+            count(distinct s.id) as meetingCount,
+            count(p.id) as participantCount
+        from cms_meeting_session s
+             left join cms_meeting_participant p on p.meeting_id = s.id
+        where s.started_at is not null
+        <include refid="sessionRange"/>
+        group by date_format(s.started_at, '%Y-%m-%d')
+        order by statDate asc
+    </select>
+
+    <select id="selectStatusDistribution" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingNameValueItem">
+        select
+            case s.status
+                when 'ACTIVE' then '进行中'
+                when 'CLOSING' then '关闭中'
+                when 'CLOSED_SUCCESS' then '关闭成功'
+                when 'CLOSE_FAILED' then '关闭失败'
+                else ifnull(s.status, '未知')
+            end as name,
+            count(1) as value
+        from cms_meeting_session s
+        where 1 = 1
+        <include refid="sessionRange"/>
+        group by
+            case s.status
+                when 'ACTIVE' then '进行中'
+                when 'CLOSING' then '关闭中'
+                when 'CLOSED_SUCCESS' then '关闭成功'
+                when 'CLOSE_FAILED' then '关闭失败'
+                else ifnull(s.status, '未知')
+            end
+        order by value desc
+    </select>
+
+    <select id="selectTimeHeatmap" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingHeatmapItem">
+        select
+            case dayofweek(s.started_at)
+                when 2 then '周一'
+                when 3 then '周二'
+                when 4 then '周三'
+                when 5 then '周四'
+                when 6 then '周五'
+                when 7 then '周六'
+                when 1 then '周日'
+            end as weekDay,
+            date_format(s.started_at, '%H') as hourLabel,
+            count(1) as value
+        from cms_meeting_session s
+        where s.started_at is not null
+        <include refid="sessionRange"/>
+        group by
+            case dayofweek(s.started_at)
+                when 2 then '周一'
+                when 3 then '周二'
+                when 4 then '周三'
+                when 5 then '周四'
+                when 6 then '周五'
+                when 7 then '周六'
+                when 1 then '周日'
+            end,
+            date_format(s.started_at, '%H')
+        order by field(weekDay, '周一', '周二', '周三', '周四', '周五', '周六', '周日'), hourLabel
+    </select>
+
+    <select id="selectRtcQuality" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingNameValueItem">
+        select name, value
+        from (
+            select concat('RTC ', ifnull(s.rtc_status, 'UNKNOWN')) as name, count(1) as value
+            from cms_meeting_session s
+            where 1 = 1
+            <include refid="sessionRange"/>
+            group by concat('RTC ', ifnull(s.rtc_status, 'UNKNOWN'))
+            union all
+            select '关闭成功' as name, count(1) as value
+            from cms_meeting_session s
+            where (s.close_result = 'CLOSED_SUCCESS' or s.status = 'CLOSED_SUCCESS')
+            <include refid="sessionRange"/>
+            union all
+            select '关闭失败' as name, count(1) as value
+            from cms_meeting_session s
+            where (s.close_result = 'CLOSE_FAILED' or s.status = 'CLOSE_FAILED')
+            <include refid="sessionRange"/>
+        ) q
+        where value > 0
+        order by value desc
+    </select>
+
+    <select id="selectSpeakerTop" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingSpeakerItem">
+        select
+            t.display_name as displayName,
+            count(1) as transcriptCount,
+            sum(char_length(t.transcript_text)) as wordCount
+        from cms_meeting_transcript t
+             inner join cms_meeting_session s on t.meeting_id = s.id
+        where t.display_name is not null and t.display_name != ''
+        <include refid="sessionRange"/>
+        group by t.display_name
+        order by wordCount desc
+        limit 10
+    </select>
+
+    <select id="selectRiskMeetings" parameterType="com.xiaohe.meeting.domain.analysis.CmsMeetingAnalysisQuery" resultType="com.xiaohe.meeting.domain.analysis.CmsMeetingRiskItem">
+        select
+            s.id as meetingId,
+            s.title,
+            ifnull(s.host_nick_name, s.host_user_name) as hostNickName,
+            s.status,
+            (select count(1) from cms_meeting_participant p where p.meeting_id = s.id) as participantCount,
+            (select count(1) from cms_meeting_transcript t where t.meeting_id = s.id) as transcriptCount,
+            case
+                when s.status = 'CLOSE_FAILED' or s.last_error is not null then 'DANGER'
+                when s.status = 'CLOSING' then 'WARN'
+                when timestampdiff(minute, s.started_at, coalesce(s.ended_at, s.closed_at, now())) <![CDATA[>=]]> 90 then 'INFO'
+                else 'SUCCESS'
+            end as riskLevel,
+            case
+                when s.status = 'CLOSE_FAILED' then 'Worker异常'
+                when s.last_error is not null then '服务异常'
+                when s.status = 'CLOSING' then '关闭超时'
+                when timestampdiff(minute, s.started_at, coalesce(s.ended_at, s.closed_at, now())) <![CDATA[>=]]> 90 then '长会议'
+                else '正常'
+            end as riskText,
+            date_format(coalesce(s.update_time, s.closed_at, s.ended_at, s.started_at), '%m-%d %H:%i') as lastTime
+        from cms_meeting_session s
+        where (
+                s.status in ('CLOSING', 'CLOSE_FAILED')
+                or s.last_error is not null
+                or timestampdiff(minute, s.started_at, coalesce(s.ended_at, s.closed_at, now())) <![CDATA[>=]]> 90
+            )
+        <include refid="sessionRange"/>
+        order by
+            case
+                when s.status = 'CLOSE_FAILED' or s.last_error is not null then 1
+                when s.status = 'CLOSING' then 2
+                else 3
+            end,
+            coalesce(s.update_time, s.closed_at, s.ended_at, s.started_at) desc
+        limit 10
+    </select>
+</mapper>

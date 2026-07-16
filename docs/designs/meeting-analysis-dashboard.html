@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>会议分析图表页设计稿</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --panel: #ffffff;
+        --panel-soft: #f8fafc;
+        --line: #dfe5ee;
+        --text: #1f2937;
+        --muted: #667085;
+        --subtle: #98a2b3;
+        --teal: #0f9f8f;
+        --teal-soft: #e7f7f4;
+        --blue: #2563eb;
+        --blue-soft: #eaf1ff;
+        --amber: #f59e0b;
+        --amber-soft: #fff4db;
+        --red: #e05252;
+        --red-soft: #fdecec;
+        --green: #16a34a;
+        --shadow: 0 14px 36px rgba(18, 38, 63, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 1180px;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      }
+
+      .page {
+        padding: 24px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .title-line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 720;
+        letter-spacing: 0;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .crumb {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .filters {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .control,
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--text);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .control {
+        padding: 0 12px;
+        min-width: 132px;
+        justify-content: space-between;
+        color: var(--muted);
+      }
+
+      .control.wide {
+        min-width: 216px;
+      }
+
+      .button {
+        gap: 7px;
+        padding: 0 13px;
+        font-weight: 600;
+      }
+
+      .button.primary {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .button svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .metric-card,
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .metric-card {
+        min-height: 128px;
+        border-radius: 8px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .metric-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .metric-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .metric-icon svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+      }
+
+      .metric-icon.teal {
+        background: var(--teal-soft);
+        color: var(--teal);
+      }
+
+      .metric-icon.blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .metric-icon.amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .metric-icon.red {
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .metric-icon.green {
+        background: #e8f7ee;
+        color: var(--green);
+      }
+
+      .metric-value {
+        margin-top: 12px;
+        font-size: 28px;
+        font-weight: 760;
+        line-height: 1;
+      }
+
+      .metric-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--subtle);
+        font-size: 12px;
+      }
+
+      .trend {
+        font-weight: 700;
+      }
+
+      .trend.up {
+        color: var(--green);
+      }
+
+      .trend.down {
+        color: var(--red);
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid.main {
+        grid-template-columns: minmax(0, 1.52fr) minmax(360px, 0.72fr);
+        margin-bottom: 16px;
+      }
+
+      .grid.middle {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(330px, 0.72fr);
+        margin-bottom: 16px;
+      }
+
+      .grid.bottom {
+        grid-template-columns: minmax(0, 1.14fr) minmax(380px, 0.86fr);
+      }
+
+      .panel {
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .panel-head {
+        height: 52px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .panel-title h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 720;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--teal);
+      }
+
+      .tabs {
+        display: inline-flex;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel-soft);
+      }
+
+      .tab {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .tab.active {
+        background: var(--panel);
+        color: var(--blue);
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.09);
+        font-weight: 700;
+      }
+
+      .chart-card {
+        height: 360px;
+        padding: 16px;
+      }
+
+      .chart-area {
+        position: relative;
+        height: 100%;
+        border-left: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background:
+          repeating-linear-gradient(
+            to top,
+            transparent,
+            transparent 58px,
+            #eef2f7 59px
+          ),
+          linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent 58%);
+        overflow: hidden;
+      }
+
+      .line {
+        position: absolute;
+        inset: 26px 18px 42px 18px;
+      }
+
+      .line svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .line path.fill {
+        fill: rgba(37, 99, 235, 0.12);
+      }
+
+      .line path.stroke {
+        fill: none;
+        stroke: var(--blue);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .line path.stroke-alt {
+        fill: none;
+        stroke: var(--teal);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .axis {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--subtle);
+        font-size: 11px;
+      }
+
+      .chart-legend {
+        position: absolute;
+        right: 18px;
+        top: 16px;
+        display: flex;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .legend-line {
+        width: 18px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--blue);
+      }
+
+      .legend-line.teal {
+        background: var(--teal);
+      }
+
+      .donut-layout {
+        height: 360px;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        align-items: center;
+        gap: 18px;
+        padding: 20px;
+      }
+
+      .donut {
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--teal) 0 46%,
+          var(--blue) 46% 68%,
+          var(--amber) 68% 84%,
+          var(--red) 84% 100%
+        );
+        display: grid;
+        place-items: center;
+      }
+
+      .donut-inner {
+        width: 126px;
+        height: 126px;
+        border-radius: 50%;
+        background: var(--panel);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .donut-inner strong {
+        font-size: 26px;
+      }
+
+      .donut-inner span {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .status-row {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr) 48px;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+
+      .bar-track {
+        height: 8px;
+        border-radius: 999px;
+        background: #edf1f7;
+        overflow: hidden;
+      }
+
+      .bar {
+        height: 100%;
+        border-radius: inherit;
+      }
+
+      .bar.teal {
+        background: var(--teal);
+      }
+
+      .bar.blue {
+        background: var(--blue);
+      }
+
+      .bar.amber {
+        background: var(--amber);
+      }
+
+      .bar.red {
+        background: var(--red);
+      }
+
+      .heatmap {
+        padding: 16px;
+        height: 276px;
+        display: grid;
+        grid-template-columns: 54px repeat(8, 1fr);
+        grid-template-rows: 24px repeat(5, 1fr);
+        gap: 7px;
+      }
+
+      .heat-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--subtle);
+        font-size: 11px;
+      }
+
+      .heat-cell {
+        border-radius: 5px;
+        background: #e8eef6;
+      }
+
+      .lv1 {
+        background: #e7f7f4;
+      }
+
+      .lv2 {
+        background: #aee6dc;
+      }
+
+      .lv3 {
+        background: #53c7b8;
+      }
+
+      .lv4 {
+        background: #0f9f8f;
+      }
+
+      .bar-chart {
+        padding: 18px 18px 16px;
+        height: 276px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: 90px minmax(0, 1fr) 48px;
+        gap: 10px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .speaker {
+        padding: 16px;
+        height: 276px;
+        display: grid;
+        gap: 13px;
+      }
+
+      .speaker-row {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr) 54px;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .avatar.a {
+        background: var(--blue);
+      }
+
+      .avatar.b {
+        background: var(--teal);
+      }
+
+      .avatar.c {
+        background: var(--amber);
+      }
+
+      .avatar.d {
+        background: #7c3aed;
+      }
+
+      .speaker-name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+
+      .table-wrap {
+        padding: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th {
+        height: 42px;
+        background: var(--panel-soft);
+        color: var(--muted);
+        font-weight: 650;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        padding: 0 12px;
+      }
+
+      td {
+        height: 50px;
+        border-bottom: 1px solid var(--line);
+        padding: 0 12px;
+        color: var(--text);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .tag.green {
+        background: #e8f7ee;
+        color: var(--green);
+      }
+
+      .tag.amber {
+        background: var(--amber-soft);
+        color: #b56b00;
+      }
+
+      .tag.red {
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .tag.blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .summary-list {
+        height: 302px;
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .summary-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        background: var(--panel-soft);
+      }
+
+      .summary-head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .summary-copy {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      @media (min-width: 1600px) {
+        .metrics {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="title-group">
+          <div class="title-line">
+            <h1>会议分析</h1>
+            <span class="badge">实时会议 / 历史复盘</span>
+          </div>
+          <div class="crumb">会议管理 / 会议分析 / 近 30 天</div>
+        </div>
+        <div class="filters">
+          <div class="control wide">2026-06-07 ~ 2026-07-06</div>
+          <div class="control">全部状态</div>
+          <div class="control">全部主持人</div>
+          <button class="button" type="button">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
+            刷新
+          </button>
+          <button class="button primary" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+            导出
+          </button>
+        </div>
+      </header>
+
+      <section class="metrics">
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>会议总数</span>
+            <span class="metric-icon blue">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h6" /></svg>
+            </span>
+          </div>
+          <div class="metric-value">386</div>
+          <div class="metric-foot"><span>环比上期</span><span class="trend up">+12.4%</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>进行中</span>
+            <span class="metric-icon teal">
+              <svg viewBox="0 0 24 24"><path d="M5 12h4l3 8 3-16 3 8h1" /></svg>
+            </span>
+          </div>
+          <div class="metric-value">18</div>
+          <div class="metric-foot"><span>关闭中 4 场</span><span class="trend up">正常</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>入会人次</span>
+            <span class="metric-icon green">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /></svg>
+            </span>
+          </div>
+          <div class="metric-value">2,914</div>
+          <div class="metric-foot"><span>平均每场</span><span class="trend up">7.5 人</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>平均时长</span>
+            <span class="metric-icon amber">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </span>
+          </div>
+          <div class="metric-value">42m</div>
+          <div class="metric-foot"><span>超 90 分钟</span><span class="trend down">23 场</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>转写片段</span>
+            <span class="metric-icon blue">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h12M4 19h8" /></svg>
+            </span>
+          </div>
+          <div class="metric-value">15,842</div>
+          <div class="metric-foot"><span>合并片段率</span><span class="trend up">31%</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>纪要生成率</span>
+            <span class="metric-icon red">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
+            </span>
+          </div>
+          <div class="metric-value">91.8%</div>
+          <div class="metric-foot"><span>失败或空纪要</span><span class="trend down">18 场</span></div>
+        </article>
+      </section>
+
+      <section class="grid main">
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>会议趋势与参会人次</h2></div>
+            <div class="tabs"><span class="tab active">按日</span><span class="tab">按周</span><span class="tab">按月</span></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-area">
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line"></span>会议数</span>
+                <span class="legend-item"><span class="legend-line teal"></span>入会人次</span>
+              </div>
+              <div class="line">
+                <svg viewBox="0 0 700 250" preserveAspectRatio="none">
+                  <path class="fill" d="M0 190 C60 168 92 120 145 132 C204 146 224 92 285 100 C352 110 365 60 420 74 C494 92 512 28 580 46 C626 58 654 70 700 42 L700 250 L0 250 Z" />
+                  <path class="stroke" d="M0 190 C60 168 92 120 145 132 C204 146 224 92 285 100 C352 110 365 60 420 74 C494 92 512 28 580 46 C626 58 654 70 700 42" />
+                  <path class="stroke-alt" d="M0 210 C68 172 92 176 142 156 C192 136 230 150 286 116 C336 86 364 112 426 90 C474 72 520 96 575 64 C626 36 656 58 700 34" />
+                </svg>
+              </div>
+              <div class="axis">
+                <span>06-07</span><span>06-12</span><span>06-17</span><span>06-22</span><span>06-27</span><span>07-02</span><span>07-06</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>会议状态分布</h2></div>
+          </div>
+          <div class="donut-layout">
+            <div class="donut"><div class="donut-inner"><strong>386</strong><span>总会议</span></div></div>
+            <div class="status-list">
+              <div class="status-row"><span>进行中</span><span class="bar-track"><span class="bar teal" style="width: 46%"></span></span><strong>46%</strong></div>
+              <div class="status-row"><span>关闭成功</span><span class="bar-track"><span class="bar blue" style="width: 22%"></span></span><strong>22%</strong></div>
+              <div class="status-row"><span>关闭中</span><span class="bar-track"><span class="bar amber" style="width: 16%"></span></span><strong>16%</strong></div>
+              <div class="status-row"><span>关闭失败</span><span class="bar-track"><span class="bar red" style="width: 16%"></span></span><strong>16%</strong></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid middle">
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>会议时段热力</h2></div>
+            <div class="tabs"><span class="tab active">工作日</span><span class="tab">周末</span></div>
+          </div>
+          <div class="heatmap">
+            <span></span><span class="heat-label">09</span><span class="heat-label">10</span><span class="heat-label">11</span><span class="heat-label">14</span><span class="heat-label">15</span><span class="heat-label">16</span><span class="heat-label">17</span><span class="heat-label">20</span>
+            <span class="heat-label">周一</span><span class="heat-cell lv2"></span><span class="heat-cell lv3"></span><span class="heat-cell lv2"></span><span class="heat-cell lv4"></span><span class="heat-cell lv3"></span><span class="heat-cell lv2"></span><span class="heat-cell lv1"></span><span class="heat-cell"></span>
+            <span class="heat-label">周二</span><span class="heat-cell lv1"></span><span class="heat-cell lv2"></span><span class="heat-cell lv3"></span><span class="heat-cell lv4"></span><span class="heat-cell lv4"></span><span class="heat-cell lv3"></span><span class="heat-cell lv2"></span><span class="heat-cell lv1"></span>
+            <span class="heat-label">周三</span><span class="heat-cell"></span><span class="heat-cell lv2"></span><span class="heat-cell lv2"></span><span class="heat-cell lv3"></span><span class="heat-cell lv4"></span><span class="heat-cell lv4"></span><span class="heat-cell lv2"></span><span class="heat-cell"></span>
+            <span class="heat-label">周四</span><span class="heat-cell lv1"></span><span class="heat-cell lv3"></span><span class="heat-cell lv4"></span><span class="heat-cell lv2"></span><span class="heat-cell lv3"></span><span class="heat-cell lv2"></span><span class="heat-cell lv1"></span><span class="heat-cell"></span>
+            <span class="heat-label">周五</span><span class="heat-cell"></span><span class="heat-cell lv1"></span><span class="heat-cell lv3"></span><span class="heat-cell lv2"></span><span class="heat-cell lv2"></span><span class="heat-cell lv1"></span><span class="heat-cell"></span><span class="heat-cell lv1"></span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>RTC 与关闭质量</h2></div>
+            <div class="tabs"><span class="tab active">状态</span><span class="tab">心跳</span></div>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-row"><span>RUNNING</span><span class="bar-track"><span class="bar teal" style="width: 76%"></span></span><strong>76%</strong></div>
+            <div class="bar-row"><span>STOPPED</span><span class="bar-track"><span class="bar blue" style="width: 64%"></span></span><strong>64%</strong></div>
+            <div class="bar-row"><span>INIT</span><span class="bar-track"><span class="bar amber" style="width: 18%"></span></span><strong>18%</strong></div>
+            <div class="bar-row"><span>FAILED</span><span class="bar-track"><span class="bar red" style="width: 9%"></span></span><strong>9%</strong></div>
+            <div class="bar-row"><span>关闭成功</span><span class="bar-track"><span class="bar teal" style="width: 88%"></span></span><strong>88%</strong></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>发言贡献排行</h2></div>
+          </div>
+          <div class="speaker">
+            <div class="speaker-row"><span class="avatar a">陈</span><div><div class="speaker-name"><span>陈晓东</span><strong>24.6%</strong></div><span class="bar-track"><span class="bar blue" style="width: 82%"></span></span></div><span>3,912字</span></div>
+            <div class="speaker-row"><span class="avatar b">李</span><div><div class="speaker-name"><span>李佳琪</span><strong>19.2%</strong></div><span class="bar-track"><span class="bar teal" style="width: 64%"></span></span></div><span>3,055字</span></div>
+            <div class="speaker-row"><span class="avatar c">王</span><div><div class="speaker-name"><span>王一鸣</span><strong>15.8%</strong></div><span class="bar-track"><span class="bar amber" style="width: 53%"></span></span></div><span>2,516字</span></div>
+            <div class="speaker-row"><span class="avatar d">周</span><div><div class="speaker-name"><span>周云</span><strong>12.4%</strong></div><span class="bar-track"><span class="bar teal" style="width: 41%"></span></span></div><span>1,974字</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid bottom">
+        <article class="panel table-wrap">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>异常与高关注会议</h2></div>
+            <button class="button" type="button">进入会议管理</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>会议标题</th>
+                <th>主持人</th>
+                <th>状态</th>
+                <th>参会</th>
+                <th>转写</th>
+                <th>风险</th>
+                <th>最近时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>产品排期评审会</td><td>陈晓东</td><td><span class="tag amber">CLOSING</span></td><td>18</td><td>812</td><td><span class="tag amber">关闭超时</span></td><td>07-06 09:32</td></tr>
+              <tr><td>客户演示复盘会</td><td>李佳琪</td><td><span class="tag red">CLOSE_FAILED</span></td><td>9</td><td>420</td><td><span class="tag red">Worker异常</span></td><td>07-05 18:10</td></tr>
+              <tr><td>研发周例会</td><td>王一鸣</td><td><span class="tag green">CLOSED_SUCCESS</span></td><td>23</td><td>1,168</td><td><span class="tag blue">长会议</span></td><td>07-05 16:44</td></tr>
+              <tr><td>运营晨会</td><td>周云</td><td><span class="tag green">ACTIVE</span></td><td>12</td><td>356</td><td><span class="tag green">正常</span></td><td>07-06 09:55</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><h2>纪要产出质量</h2></div>
+            <div class="tabs"><span class="tab active">阶段</span><span class="tab">最终</span></div>
+          </div>
+          <div class="summary-list">
+            <div class="summary-card">
+              <div class="summary-head"><span>阶段总结覆盖</span><span class="tag green">86.4%</span></div>
+              <p class="summary-copy">阶段总结按 source_transcript_count 递增，重点观察长会议中是否持续生成。</p>
+            </div>
+            <div class="summary-card">
+              <div class="summary-head"><span>最终纪要完整度</span><span class="tag blue">91.8%</span></div>
+              <p class="summary-copy">已结束会议中存在 FINAL 总结或 final_summary 的会议占比。</p>
+            </div>
+            <div class="summary-card">
+              <div class="summary-head"><span>待补发纪要</span><span class="tag amber">12 场</span></div>
+              <p class="summary-copy">关闭成功但钉钉补发状态需人工确认的会议可在列表中快速筛出。</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaohe.system.mapper.SysUserSettingsMapper">
+
+    <resultMap type="SysUserSettings" id="SysUserSettingsResult">
+        <result property="id"            column="id"            />
+        <result property="userId"        column="user_id"       />
+        <result property="settingKey"    column="setting_key"   />
+        <result property="settingValue"  column="setting_value" />
+        <result property="createBy"      column="create_by"     />
+        <result property="createTime"    column="create_time"   />
+        <result property="updateBy"      column="update_by"     />
+        <result property="updateTime"    column="update_time"   />
+    </resultMap>
+
+    <sql id="selectUserSettingsVo">
+        select id, user_id, setting_key, setting_value, create_by, create_time, update_by, update_time
+        from sys_user_settings
+    </sql>
+
+    <select id="selectByUserId" resultMap="SysUserSettingsResult">
+        <include refid="selectUserSettingsVo"/>
+        where user_id = #{userId}
+    </select>
+
+    <insert id="insertOrUpdate" parameterType="SysUserSettings">
+        insert into sys_user_settings (user_id, setting_key, setting_value, create_by, create_time)
+        values (#{userId}, #{settingKey}, #{settingValue}, #{createBy}, sysdate())
+        on duplicate key update
+            setting_value = #{settingValue},
+            update_by = #{updateBy},
+            update_time = sysdate()
+    </insert>
+
+    <delete id="deleteByUserId">
+        delete from sys_user_settings where user_id = #{userId}
+    </delete>
+
+</mapper>
