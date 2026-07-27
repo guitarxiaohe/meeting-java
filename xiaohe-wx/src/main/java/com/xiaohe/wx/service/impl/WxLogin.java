@@ -13,7 +13,9 @@ import com.xiaohe.system.mapper.SysRoleMapper;
 import com.xiaohe.system.service.ISysUserService;
 import com.xiaohe.wx.domain.QrCode;
 import com.xiaohe.wx.domain.QrStatus;
+import com.xiaohe.wx.domain.UuidWx;
 import com.xiaohe.wx.domain.vo.WxLoginVo;
+import com.xiaohe.wx.mapper.UuidWxMapper;
 import com.xiaohe.wx.service.IWxLogin;
 import com.xiaohe.wx.utils.WxUtils;
 import org.slf4j.Logger;
@@ -29,8 +31,9 @@ import java.util.concurrent.TimeUnit;
 public class WxLogin implements IWxLogin {
 
     private static final Logger log = LoggerFactory.getLogger(WxLogin.class);
-    private static final String QR_PREFIX = "wx:qr:";
     private static final String LOGIN_PREFIX = "wx:login:";
+    /** 二维码有效期（分钟） */
+    private static final int QR_EXPIRE_MINUTES = 3;
 
     @Autowired
     private WxUtils wxUtils;
@@ -53,6 +56,9 @@ public class WxLogin implements IWxLogin {
     @Autowired
     private SysPermissionService permissionService;
 
+    @Autowired
+    private UuidWxMapper uuidWxMapper;
+
     @Override
     public String wxLogin(String code) {
         return wxUtils.code2session(code).getString("openid");
@@ -61,37 +67,74 @@ public class WxLogin implements IWxLogin {
     @Override
     public QrCode getQr() {
         String uuid = UUID.randomUUID().toString().replace("-", "");
-        redisCache.setCacheObject(QR_PREFIX + uuid, "1", 3, TimeUnit.MINUTES);
+//        String uuid = "c9b952ca981e466ea0ccf729a8629ba6";
+        UuidWx uuidWx = new UuidWx();
+        uuidWx.setUuid(uuid);
+        uuidWx.setStatus("PENDING");
+        uuidWx.setGenerationTime(new Date());
+        uuidWx.setEndTime(new Date(System.currentTimeMillis() + QR_EXPIRE_MINUTES * 60 * 1000L));
+        uuidWxMapper.insert(uuidWx);
+
         QrCode qrCode = new QrCode();
         qrCode.setUuid(uuid);
-        qrCode.setExpireSeconds(180000);
+        qrCode.setExpireSeconds(QR_EXPIRE_MINUTES * 60);
         return qrCode;
     }
 
     @Override
     public QrStatus getQrStatus(String uuid) {
         QrStatus qrStatus = new QrStatus();
-        String value = redisCache.getCacheObject(QR_PREFIX + uuid);
-        if (value == null) {
+        UuidWx uuidWx = uuidWxMapper.selectByUuid(uuid);
+        if (uuidWx == null) {
             qrStatus.setStatus(QrStatus.Status.EXPIRED);
-        } else if ("1".equals(value)) {
+            return qrStatus;
+        }
+        // 检查是否过期
+        if (uuidWx.getEndTime() != null && uuidWx.getEndTime().before(new Date())) {
+            qrStatus.setStatus(QrStatus.Status.EXPIRED);
+            return qrStatus;
+        }
+        String status = uuidWx.getStatus();
+        if ("PENDING".equals(status)) {
             qrStatus.setStatus(QrStatus.Status.PENDING);
-        } else {
+        } else if ("SCANNING".equals(status)) {
+            qrStatus.setStatus(QrStatus.Status.SCANNING);
+        } else if ("CONFIRMED".equals(status)) {
             qrStatus.setStatus(QrStatus.Status.CONFIRMED);
-            qrStatus.setToken(value);
-            // 解析 token 获取用户信息
-            LoginUser loginUser = tokenService.getLoginUserByToken(value);
-            if (loginUser != null) {
-                SysUser user = loginUser.getUser();
-                user.setNeedUpdatePassword(userService.isInitPasswordNeedModify(user));
-                qrStatus.setUser(user);
-                qrStatus.setRoles(permissionService.getRolePermission(user));
-                qrStatus.setPermissions(permissionService.getMenuPermission(user));
-                // 清楚 uuid
-                redisCache.deleteObject(QR_PREFIX + uuid);
+            // 从 token 获取用户信息
+            String token = redisCache.getCacheObject("wx:qr:" + uuid);
+            if (token != null) {
+                qrStatus.setToken(token);
+                LoginUser loginUser = tokenService.getLoginUserByToken(token);
+                if (loginUser != null) {
+                    SysUser user = loginUser.getUser();
+                    user.setNeedUpdatePassword(userService.isInitPasswordNeedModify(user));
+                    qrStatus.setUser(user);
+                    qrStatus.setRoles(permissionService.getRolePermission(user));
+                    qrStatus.setPermissions(permissionService.getMenuPermission(user));
+                }
             }
+        } else {
+            qrStatus.setStatus(QrStatus.Status.EXPIRED);
         }
         return qrStatus;
+    }
+
+    /**
+     *  前台扫码后改变当前 uuid 状态为扫码确认中
+     * @param uuid
+     * @return
+     */
+    @Override
+    public QrStatus setQrStatus(String uuid) {
+        UuidWx uuidWxs = uuidWxMapper.selectByUuid(uuid);
+        if (uuidWxs == null) {
+            throw new RuntimeException("二维码不存在");
+        }
+        uuidWxs.setStatus("SCANNING");
+        uuidWxs.setSanTime(new Date());
+        uuidWxMapper.update(uuidWxs);
+        return getQrStatus(uuid);
     }
 
     @Override
@@ -101,22 +144,29 @@ public class WxLogin implements IWxLogin {
         JSONObject session = wxUtils.code2session(code);
         String openid = session.getString("openid");
         String sessionKey = session.getString("session_key");
-        // 存 session_key 供后续注册使用
+
         JSONObject loginInfo = new JSONObject();
         loginInfo.put("openid", openid);
         loginInfo.put("session_key", sessionKey);
         redisCache.setCacheObject(LOGIN_PREFIX + uuid, loginInfo.toJSONString(), 10, TimeUnit.MINUTES);
 
-        // 查是否已注册
-        SysUser existUser = userService.selectUserByOpenId(openid);
+        // 更新扫码时间
+        UuidWx uuidWx = uuidWxMapper.selectByUuid(uuid);
+        if (uuidWx != null) {
+            uuidWx.setSanTime(new Date());
+            uuidWxMapper.update(uuidWx);
+        }
 
+        SysUser existUser = userService.selectUserByOpenId(openid);
         if (existUser != null) {
             LoginUser loginUser = (LoginUser) userDetailsService.createLoginUser(existUser);
-
             String token = tokenService.createToken(loginUser);
-            // 标记二维码已登录
-            redisCache.setCacheObject(QR_PREFIX +uuid, token, 5, TimeUnit.MINUTES);
-
+            redisCache.setCacheObject("wx:qr:" + uuid, token, 5, TimeUnit.MINUTES);
+            // 更新状态为已确认
+            if (uuidWx != null) {
+                uuidWx.setStatus("CONFIRMED");
+                uuidWxMapper.update(uuidWx);
+            }
             result.put("token", token);
         } else {
             result.put("needRegister", true);
@@ -132,28 +182,21 @@ public class WxLogin implements IWxLogin {
         }
         JSONObject loginInfo = JSONObject.parseObject(loginJson);
         String openid = loginInfo.getString("openid");
-        String sessionKey = loginInfo.getString("session_key");
 
-        // 获取手机号
         String phone = wxUtils.getPhoneNumber(wxLoginVo.getPhoneCode());
-
-        // 生成唯一用户名
         String username = generateUsername(wxLoginVo.getNickName());
 
-        // 解析注册角色
         SysRole registerRole = roleMapper.checkRoleKeyUnique("common");
         if (registerRole == null || registerRole.getRoleId() == null) {
             registerRole = roleMapper.checkRoleNameUnique("普通角色");
         }
 
-        // 创建用户
         SysUser user = new SysUser();
         user.setUserName(phone);
         user.setNickName(wxLoginVo.getNickName());
         user.setPhonenumber(phone);
         user.setAvatar(wxLoginVo.getAvatarUrl());
         user.setPassword(SecurityUtils.encryptPassword(UUID.randomUUID().toString()));
-
         user.setUserType("01");
         user.setStatus("0");
         user.setPwdUpdateDate(new Date());
@@ -163,12 +206,16 @@ public class WxLogin implements IWxLogin {
         }
         userService.registerUser(user);
 
-        // 生成 token
         LoginUser loginUser = (LoginUser) userDetailsService.createLoginUser(user);
         String token = tokenService.createToken(loginUser);
 
-        // 标记二维码已登录
-        redisCache.setCacheObject(QR_PREFIX + wxLoginVo.getUuid(), token, 5, TimeUnit.MINUTES);
+        // 更新 DB 状态 + Redis 缓存
+        UuidWx uuidWx = uuidWxMapper.selectByUuid(wxLoginVo.getUuid());
+        if (uuidWx != null) {
+            uuidWx.setStatus("CONFIRMED");
+            uuidWxMapper.update(uuidWx);
+        }
+        redisCache.setCacheObject("wx:qr:" + wxLoginVo.getUuid(), token, 5, TimeUnit.MINUTES);
 
         JSONObject result = new JSONObject();
         result.put("token", token);

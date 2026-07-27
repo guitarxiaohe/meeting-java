@@ -66,14 +66,14 @@ spring:
   # redis 配置
   redis:
     # 地址 110.42.237.20
-    host: localhost
+    host: 110.42.237.20
 #    host: 192.168.0.55
     # 端口，默认为6379
     port: 6379
     # 数据库索引
     database: 0
     # 密码
-    password:
+    password: Hmh19..
     # 连接超时时间
     timeout: 60s
     lettuce:
@@ -157,9 +157,9 @@ meeting:
   idle-close-scan-delay-ms: 60000
 
 wx:
-  app-secret:
+  app-secret: "e5759941989ffae85aabfec8cfb167d7"
 
-  app-id: 
+  app-id: "wxd46d3f4025e9afc1"
 
 
 

@@ -37,6 +37,15 @@ public class WXLogin {
         return AjaxResult.success(wxLoginService.getQrStatus(uuid));
     }
 
+    /**
+     * 扫码后给 uuid 的那条信息状态改为已扫码
+     * @param uuid
+     * @return
+     */
+    @PostMapping("/auth/set-status")
+    public AjaxResult setQrStatus(@RequestParam String uuid) {
+        return AjaxResult.success(wxLoginService.setQrStatus(uuid));
+    }
     @PostMapping("/auth/scan-login")
     public AjaxResult scanLogin(@RequestBody Map<String, String> body) {
         String uuid = body.get("uuid");
