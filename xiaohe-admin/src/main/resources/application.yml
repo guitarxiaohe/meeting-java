@@ -132,8 +132,8 @@ xss:
   xcx: ${XSS_XCX:}
 meeting:
   stage-summary-interval-minutes: 3
-#  xiaomi-api-key: ${MEETING_XIAOMI_API_KEY:}
-  xiaomi-api-key: ${MEETING_XIAOMI_API_KEY:}
+  #  xiaomi-api-key: ${MEETING_XIAOMI_API_KEY:}
+  xiaomi-api-key: ${MEETING_XIAOMI_API_KEY:tp-cniaexbi3hqpm7jl32ko2qv7ddgovxbya1npz6c6a463myoe}
   xiaomi-chat-url: ${MEETING_XIAOMI_CHAT_URL:https://api.xiaomimimo.com/v1/chat/completions}
   xiaomi-asr-model: mimo-v2.5-asr
   xiaomi-summary-model: ${MEETING_XIAOMI_SUMMARY_MODEL:mimo-v2.5-pro}
@@ -143,8 +143,8 @@ meeting:
   ding-talk-webhook: ${MEETING_DING_TALK_WEBHOOK:}
   ding-talk-secret: ${MEETING_DING_TALK_SECRET:}
   livekit-url: ${MEETING_LIVEKIT_URL:wss://www.guitarxiaohe.top}
-  livekit-api-key: ${MEETING_LIVEKIT_API_KEY:}
-  livekit-api-secret: ${MEETING_LIVEKIT_API_SECRET:}
+  livekit-api-key: ${MEETING_LIVEKIT_API_KEY:APIZECXUBNWkesg}
+  livekit-api-secret: ${MEETING_LIVEKIT_API_SECRET:wTQn9JyGck9SGUxpxxNekrfmQFBX6n8nc4XxYBrvMJ6}
   rtc-worker-base-url: ${MEETING_RTC_WORKER_BASE_URL:http://127.0.0.1:9009}
   rtc-worker-internal-token: ${MEETING_RTC_WORKER_INTERNAL_TOKEN:your_worker_token}
   audio-chunk-seconds: 10
